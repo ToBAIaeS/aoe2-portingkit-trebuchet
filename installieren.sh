@@ -15,9 +15,12 @@ print "== Prüfung =="
 [[ "$(uname -s)" == Darwin && "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" == 1 ]] || ende "Nur für Macs mit Apple-Chip (M1 oder neuer)."
 (( $(/usr/bin/sw_vers -productVersion | cut -d. -f1) >= 26 )) || ende "Braucht macOS 26 oder neuer."
 /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || ende "Rosetta fehlt. Installieren mit: softwareupdate --install-rosetta"
-/usr/bin/xcode-select -p >/dev/null 2>&1 && /usr/bin/python3 -c '' 2>/dev/null || ende "Python 3 fehlt. Installieren mit: xcode-select --install"
 (cd "$H" && /usr/bin/shasum -a 256 -c --quiet PRUEFSUMMEN.txt) || ende "Das Paket ist beschädigt oder verändert."
 print "Mac, Rosetta und Paket: ok"
+source "$D/python-suchen.sh"
+python_suchen || ende "Kein brauchbares Python 3 (3.9 oder neuer) gefunden. Installieren mit: xcode-select --install
+Gefunden wurde: xcode-select: $(/usr/bin/xcode-select -p 2>&1 | head -1) / python3: $(whence -ap python3 | tr '\n' ' ')"
+print "Python: $PY"
 
 apps=()
 for a in "$HOME/Applications"/*.app(N) /Applications/*.app(N) "$HOME/Applications"/*/*.app(N); do
@@ -73,12 +76,12 @@ if ! /bin/cp -cRp "$Q" "$ZIEL.teil" 2>/dev/null; then
 fi
 S="$ZIEL.teil/Contents/SharedSupport"; T="$S/trebuchet"; W="$S/wine/lib/wine"
 mkdir -p "$T" || ende "Schreiben fehlgeschlagen."
-/bin/cp "$D/x87sidecar" "$D/start.sh" "$D/mk_reorder.py" "$D/mk_rules.py" "$T/" || ende "Schreiben fehlgeschlagen."
+/bin/cp "$D/x87sidecar" "$D/start.sh" "$D/python-suchen.sh" "$D/mk_reorder.py" "$D/mk_rules.py" "$T/" || ende "Schreiben fehlgeschlagen."
 /bin/cp -R "$H/lizenzen" "$T/"
 ein() { /bin/cp "$1" "$2.neu" && /bin/chmod 755 "$2.neu" && /bin/mv -f "$2.neu" "$2" && { /usr/bin/xattr -d com.apple.quarantine "$2" 2>/dev/null; true; } || ende "Schreiben fehlgeschlagen: $2"; }
 ein "$D/ntdll.so" "$W/x86_64-unix/ntdll.so"; ein "$D/ntdll.dll" "$W/x86_64-windows/ntdll.dll"
 # Clear Menu Text: zwei Befehle im Grafiktreiber der Kopie, nur bei der bekannten Version
-if m=$(/usr/bin/python3 -I "$D/menuetext.py" "$W/x86_64-windows/d3d11.dll" "$T/d3d11.dll" 2>&1); then
+if m=$("$PY" -I "$D/menuetext.py" "$W/x86_64-windows/d3d11.dll" "$T/d3d11.dll" 2>&1); then
   ein "$T/d3d11.dll" "$W/x86_64-windows/d3d11.dll"; menue="an"
 else menue="aus ($m)"; fi
 /bin/chmod 755 "$T/x87sidecar" "$T/start.sh"; /usr/bin/xattr -dr com.apple.quarantine "$T" 2>/dev/null

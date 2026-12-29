@@ -11,7 +11,8 @@ export WINEDLLOVERRIDES='gameoverlayrenderer64=d;gameoverlayrenderer=d'
 export DXMT_CONFIG='dxmt.shaderMetalVersion=310;d3d11.preferredMaxFrameRate=0;'
 export SteamAppId=813780 SteamGameId=813780
 if [[ "$1" == soft ]]; then
-  range=$(/usr/bin/python3 -I - "$G/AoE2DE_s.exe" <<'P'
+  source "$T/python-suchen.sh"; python_suchen || { echo "Kein Python 3 gefunden"; exit 1; }
+  range=$("$PY" -I - "$G/AoE2DE_s.exe" <<'P'
 import struct,sys
 d=open(sys.argv[1],'rb').read(4096); pe=struct.unpack_from('<I',d,0x3c)[0]
 n=struct.unpack_from('<H',d,pe+6)[0]; o=struct.unpack_from('<H',d,pe+20)[0]; b=struct.unpack_from('<Q',d,pe+48)[0]
@@ -25,9 +26,9 @@ P
   export AOE2_SOFTFAULT=1 AOELAB_SIDECAR_PATH="$T/x87sidecar" WINELOADER="$W/lib/wine/x86_64-unix/wine"
   on="Quick Traps"
   # Swift Health Bars: gleiche Pruefung, guenstige Abfrage zuerst (nur wenn die Stelle eindeutig gefunden wird)
-  if [[ -z "$NO_HEALTHBARS" ]] && o=$(/usr/bin/python3 -I "$T/mk_reorder.py" exe "$G/AoE2DE_s.exe" 2>/dev/null) && [[ "$o" == *AOE_SUBST_NEW=* ]]; then eval "$o"; on+=", Swift Health Bars"; fi
+  if [[ -z "$NO_HEALTHBARS" ]] && o=$("$PY" -I "$T/mk_reorder.py" exe "$G/AoE2DE_s.exe" 2>/dev/null) && [[ "$o" == *AOE_SUBST_NEW=* ]]; then eval "$o"; on+=", Swift Health Bars"; fi
   # Lean Stack Check
-  if [[ -z "$NO_STACKCHECK" ]]; then o=$(/usr/bin/python3 -I "$T/mk_rules.py" "$G/AoE2DE_s.exe" T13 2>/dev/null | sed -n 's/^AOE_SUBST_LIST=//p' | head -1); [[ -n "$o" ]] && { export AOE_SUBST_LIST="$o"; on+=", Lean Stack Check"; }; fi
+  if [[ -z "$NO_STACKCHECK" ]]; then o=$("$PY" -I "$T/mk_rules.py" "$G/AoE2DE_s.exe" T13 2>/dev/null | sed -n 's/^AOE_SUBST_LIST=//p' | head -1); [[ -n "$o" ]] && { export AOE_SUBST_LIST="$o"; on+=", Lean Stack Check"; }; fi
   # Fast Clock
   [[ -z "$NO_FASTCLOCK" ]] && { export AOE2_FASTQPC=1; on+=", Fast Clock"; }
   # Hitch Guard: nur auf Rosetta-Versionen, die der Entwickler getestet hat (macOS 27.2 und 26.7.3)

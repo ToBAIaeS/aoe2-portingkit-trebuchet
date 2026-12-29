@@ -23,7 +23,7 @@ Auf anderen Macs können die Werte abweichen.
 ## Voraussetzungen
 
 - Mac mit Apple-Chip (M1 oder neuer), macOS 26 oder neuer. Getestet ist bisher nur macOS 27.0.1.
-- Rosetta und Python 3 (kommt mit `xcode-select --install`)
+- Rosetta und Python 3.9 oder neuer (kommt mit `xcode-select --install`, Versionen von python.org oder Homebrew gehen auch)
 - AoE2-DE-Port aus [Porting Kit](https://www.portingkit.com) mit der Engine `WS12WineCX26.3_DXMT_AOEDE2`, das Spiel darin installiert und einmal gestartet
 
 ## Installation
