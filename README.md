@@ -57,6 +57,8 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
 
 - **Nach einem Spiel-Update langsamer:** Dann haben sich vermutlich Fixes abgeschaltet. Welche aktiv sind, steht oben in `~/Library/Logs/AoE2-Trebuchet/spiel.log`.
 - **Steam nicht angemeldet:** In Steam anmelden und den Starter noch einmal öffnen.
+- **Steam geht nicht auf oder eine Fehlermeldung kommt:** Mac neu starten und den Starter einmal öffnen. Hilft das nicht, liegt unter `~/Library/Logs/AoE2-Trebuchet/diagnose.txt` ein Bericht zum Weiterschicken.
+- **Paket aktualisieren:** Neu herunterladen, `zsh entfernen.sh` ausführen, dann `zsh installieren.sh`. Die Original-App bleibt dabei erhalten.
 - **Entfernen:** `zsh entfernen.sh` legt Kopie und Starter in den Papierkorb. Deine Original-App bleibt, wie sie ist. Aufnahmen, die nur in der Kopie liegen, vorher sichern.
 
 ## English
