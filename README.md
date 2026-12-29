@@ -1,0 +1,68 @@
+# AoE2 DE auf dem Mac beschleunigen (Porting Kit + Trebuchet-Fixes)
+
+Seit dem Update vom 2. Juni 2026 läuft die Windows-Version von Age of Empires II: DE auf Apple-Chips sehr langsam, weil der Kopierschutz unter Rosetta ausbremst. Dieses Paket baut Fixes aus [Trebuchet](https://github.com/kyrios/TrebuchetApp) in eine **Kopie** deiner Porting-Kit-App ein. Trebuchet selbst braucht CrossOver, dieses Paket nicht.
+
+**Gemessen auf einem MacBook Pro M4 Pro (Ranglisten-Benchmark im Spiel, Grafik „Gering“, je ein Lauf):**
+
+| Stand | Punkte |
+|---|---|
+| Porting Kit mit 60-FPS-Limit | 955 |
+| Ohne Limit, klassische Lebensbalken | 986 |
+| Mit Quick Traps | 1049 |
+| Dazu Swift Health Bars, Lean Stack Check, Fast Clock | **1365** |
+
+Auf anderen Macs können die Werte abweichen.
+
+## ⚠️ Vorher lesen
+
+- **Online-Spielen auf eigenes Risiko.** World's Edge rät von solchen Tools ab. Im schlimmsten Fall wird dein Account gesperrt.
+- Die Fixes ändern, wie Wine und Rosetta die Ausnahmen des Kopierschutzes verarbeiten. Spieldateien werden nicht verändert, der Kopierschutz wird nicht entfernt, und einen Spielvorteil gibt es nicht.
+- Die Programme sind selbst gebaut und nicht von Apple beglaubigt. Der Installer fragt nach, bevor er bei den Dateien dieses Pakets die Download-Markierung (Quarantäne) entfernt. Wer das nicht möchte, baut sie mit `quellen/bauen.sh` selbst (das Skript fasst die Bauschritte zusammen, ist als Ganzes aber noch nicht getestet).
+- Inoffizielles Hobbyprojekt, keine Garantie. Willst du einfach nur auf dem Mac spielen: Es gibt eine native Mac-Version auf Steam, allerdings nur gegen andere Mac-Spieler.
+
+## Voraussetzungen
+
+- Mac mit Apple-Chip (M1 oder neuer), macOS 26 oder neuer. Getestet ist bisher nur macOS 27.0.1.
+- Rosetta und Python 3 (kommt mit `xcode-select --install`)
+- AoE2-DE-Port aus [Porting Kit](https://www.portingkit.com) mit der Engine `WS12WineCX26.3_DXMT_AOEDE2`, das Spiel darin installiert und einmal gestartet
+
+## Installation
+
+1. Oben auf **Code → Download ZIP** klicken und entpacken.
+2. Spiel, Steam und Porting Kit beenden.
+3. Terminal öffnen, `zsh ` eintippen (mit Leerzeichen), `installieren.sh` ins Fenster ziehen, Enter.
+4. Hinweise lesen und mit `JA` bestätigen.
+5. Spielen: `AoE2 mit Trebuchet` in deinem Benutzerordner unter `Programme` öffnen.
+6. Im Spiel **Optionen → Grafik → Benchmark durchführen**.
+
+Nur prüfen, ohne etwas zu ändern: `zsh installieren.sh --pruefen`
+
+Der erste Start kann einige Minuten dauern, weil macOS die Kopie prüft. `AoE2 Trebuchet-Daten` enthält das eigentliche Spiel: nicht löschen und nicht direkt öffnen.
+
+## Was ist drin?
+
+| Fix | Status |
+|---|---|
+| Quick Traps | an |
+| Swift Health Bars | an, schaltet sich bei unbekannter Spielversion ab |
+| Lean Stack Check | an, schaltet sich bei unbekannter Spielversion ab |
+| Fast Clock | an |
+| Hitch Guard (gegen kurze Standbilder) | automatisch, nur mit Rosetta aus macOS 27.2 oder 26.7.3 (in diesem Paket noch nicht getestet) |
+| Clear Menu Text (kaputte Menüschrift) | an, nur bei der bekannten Version des Grafiktreibers |
+| Klassische Lebensbalken, kein 60-FPS-Limit | an |
+
+Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kopie (`dateien/menuetext.py`). Die Benchmark-Werte oben sind noch ohne diesen Fix gemessen. Nicht dabei ist der Trebuchet-Patch, der die eigenen Schalter vor dem Spiel verbirgt.
+
+## Probleme?
+
+- **Nach einem Spiel-Update langsamer:** Dann haben sich vermutlich Fixes abgeschaltet. Welche aktiv sind, steht oben in `~/Library/Logs/AoE2-Trebuchet/spiel.log`.
+- **Steam nicht angemeldet:** In Steam anmelden und den Starter noch einmal öffnen.
+- **Entfernen:** `zsh entfernen.sh` legt Kopie und Starter in den Papierkorb. Deine Original-App bleibt, wie sie ist. Aufnahmen, die nur in der Kopie liegen, vorher sichern.
+
+## English
+
+Unofficial port of the [Trebuchet](https://github.com/kyrios/TrebuchetApp) performance fixes for AoE2 DE to Porting Kit's `WS12WineCX26.3_DXMT_AOEDE2` engine. It installs into a copy of your Porting Kit app: run `zsh installieren.sh`, read the notes, type `JA` ("yes"). Tested on one Mac only (M4 Pro, macOS 27.0.1). **Online play is at your own risk: World's Edge advises against such tools, and your account could be banned.**
+
+## Dank und Lizenzen
+
+Die eigentliche Arbeit stammt von kyrios (Trebuchet), Marc Ibrahim (GameToMac), NerRobDog und athei (x87sidecar), dem Wine-Projekt, CodeWeavers und Paul the Tall (Porting Kit). Details in [`lizenzen/NOTICE.md`](lizenzen/NOTICE.md). Eigene Skripte in diesem Repository: LGPL 2.1 oder neuer.
