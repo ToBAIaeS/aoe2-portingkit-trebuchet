@@ -12,7 +12,9 @@ if [[ ! -d src/sources/wine ]]; then
 fi
 export PATH="$LLVM_MINGW/bin:$BISON_BIN:$PATH"
 mkdir -p wine && cd wine
-[[ -f Makefile ]] || CC="$(xcrun -f clang) -arch x86_64 -isysroot $(xcrun --show-sdk-path)" ../src/sources/wine/configure --host=x86_64-apple-darwin --enable-win64 --without-x --without-vulkan --without-gstreamer --without-freetype
+# Mindestversion wie im Original (macOS 12). pipe2 gibt es erst ab macOS 27.
+export MACOSX_DEPLOYMENT_TARGET=12.0 ac_cv_func_pipe2=no
+[[ -f Makefile ]] || CFLAGS="-g -O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -mmacosx-version-min=12.0 -Werror=unguarded-availability-new" LDFLAGS="-mmacosx-version-min=12.0" CC="$(xcrun -f clang) -arch x86_64 -isysroot $(xcrun --show-sdk-path)" ../src/sources/wine/configure --host=x86_64-apple-darwin --enable-win64 --without-x --without-vulkan --without-gstreamer --without-freetype
 make -j"$(sysctl -n hw.ncpu)" dlls/ntdll/all; cd ..
 if [[ ! -d sidecar ]]; then
   git clone https://github.com/NerRobDog/x87sidecar sidecar; git -C sidecar checkout c407ddf

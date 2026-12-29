@@ -90,7 +90,11 @@ S="$ZIEL/Contents/SharedSupport"
 
 print "Stelle klassische Lebensbalken ein (nur in der Kopie). macOS prüft die Kopie dabei, das kann einige Minuten dauern ..."
 export WINEPREFIX="$S/prefix" WINEDEBUG=-all ROSETTA_ADVERTISE_AVX=1
-"$S/wine/bin/wine" reg add 'HKCU\Software\Microsoft\Microsoft Games\Age of Empires II DE' /v OldHealthBars /t REG_DWORD /d 1 /f </dev/null >/dev/null 2>&1 || print "Hinweis: Das hat nicht geklappt. Bitte im Spiel selbst einstellen."
+if ! w=$("$S/wine/bin/wine" reg add 'HKCU\Software\Microsoft\Microsoft Games\Age of Empires II DE' /v OldHealthBars /t REG_DWORD /d 1 /f </dev/null 2>&1); then
+  "$S/wine/bin/wineserver" -k 2>/dev/null; /bin/rm -rf "$ZIEL"
+  ende "Wine startet mit den Fixes nicht (macOS $(/usr/bin/sw_vers -productVersion)). Die Kopie wurde wieder entfernt. Meldung:
+$w"
+fi
 "$S/wine/bin/wineserver" -k 2>/dev/null
 
 mkdir -p "$START/Contents/MacOS"; /bin/cp "$D/starter.sh" "$START/Contents/MacOS/start"; /bin/chmod 755 "$START/Contents/MacOS/start"
@@ -104,6 +108,7 @@ cat > "$START/Contents/Info.plist" <<'X'
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>LSUIElement</key><true/>
+<key>LSArchitecturePriority</key><array><string>arm64</string></array>
 </dict></plist>
 X
 /usr/bin/xattr -dr com.apple.quarantine "$START" 2>/dev/null; /usr/bin/codesign -f -s - "$START" 2>/dev/null
