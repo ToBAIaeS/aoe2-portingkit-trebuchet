@@ -7,8 +7,8 @@ log() { print -r -- "$(/bin/date +%T) $1" >> "$L/starter.log"; }
 fehler() {
   log "FEHLER: $1"
   { print -r -- "== $1"; /usr/bin/sw_vers; /usr/bin/uname -m; /usr/sbin/sysctl -n machdep.cpu.brand_string
-    print "-- Prozesse"; /bin/ps axo pid,lstart,pcpu,command | /usr/bin/grep -E '[S]team.exe|[A]oE2DE_s|[w]ineserver' | cut -c1-160
-    print "-- starter.log"; /usr/bin/tail -20 "$L/starter.log"; print "-- steam.log"; /usr/bin/tail -30 "$L/steam.log"
+    print -r -- "-- Prozesse"; /bin/ps axo pid,lstart,pcpu,command | /usr/bin/grep -E '[S]team.exe|[A]oE2DE_s|[w]ineserver' | cut -c1-160
+    print -r -- "-- starter.log"; /usr/bin/tail -20 "$L/starter.log"; print -r -- "-- steam.log"; /usr/bin/tail -30 "$L/steam.log"
   } 2>&1 | /usr/bin/sed "s#$HOME#~#g" > "$L/diagnose.txt"
   /usr/bin/osascript -e 'on run a' -e 'display dialog (item 1 of a) with title "AoE2 mit Trebuchet" buttons {"OK"} default button 1 with icon caution' -e 'end run' "$1
 
