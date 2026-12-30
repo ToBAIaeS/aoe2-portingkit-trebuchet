@@ -30,14 +30,25 @@ Auf einem **M2 Pro** (macOS 26.0.1) waren es mit den Fixes rund **1300** Punkte 
 
 ## Installation
 
-1. Oben auf **Code → Download ZIP** klicken und entpacken.
-2. Spiel, Steam und Porting Kit beenden.
-3. Terminal öffnen, `zsh ` eintippen (mit Leerzeichen), `installieren.sh` ins Fenster ziehen, Enter.
+1. Spiel, Steam und Porting Kit beenden.
+2. **Terminal** öffnen (⌘Leertaste, „Terminal“ tippen, Enter).
+3. Diese Zeile kopieren, einfügen und Enter drücken:
+
+   ```
+   zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/web.sh)"
+   ```
+
 4. Hinweise lesen und mit `JA` bestätigen.
 5. Spielen: `AoE2 mit Trebuchet` öffnen. Der Starter liegt mit eigenem Symbol bei deinen Programmen (`/Applications`) und wird nach der Installation im Finder gezeigt. Am besten ins Dock ziehen.
 6. Im Spiel **Optionen → Grafik → Benchmark durchführen**.
 
-Nur prüfen, ohne etwas zu ändern: `zsh installieren.sh --pruefen`
+Nur prüfen, ohne etwas zu ändern:
+
+```
+zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/web.sh)" -- pruefen
+```
+
+Der Befehl führt ein Skript aus dem Internet aus. Wer es vorher lesen will: [`web.sh`](web.sh) lädt nur dieses Paket und startet [`installieren.sh`](installieren.sh). Ohne Einzeiler geht es auch: **Code → Download ZIP**, entpacken und `zsh installieren.sh` ausführen.
 
 Der erste Start kann einige Minuten dauern, weil macOS die Kopie prüft. `AoE2 Trebuchet-Daten` in `~/Applications` enthält das eigentliche Spiel: nicht löschen und nicht direkt öffnen.
 
@@ -60,12 +71,16 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
 - **Nach einem Spiel-Update langsamer:** Dann haben sich vermutlich Fixes abgeschaltet. Welche aktiv sind, steht oben in `~/Library/Logs/AoE2-Trebuchet/spiel.log`.
 - **Steam nicht angemeldet:** In Steam anmelden und den Starter noch einmal öffnen.
 - **Steam geht nicht auf oder eine Fehlermeldung kommt:** Mac neu starten und den Starter einmal öffnen. Hilft das nicht, liegt unter `~/Library/Logs/AoE2-Trebuchet/diagnose.txt` ein Bericht zum Weiterschicken.
-- **Paket aktualisieren:** Neu herunterladen, `zsh entfernen.sh` ausführen, dann `zsh installieren.sh`. Die Original-App bleibt dabei erhalten.
-- **Entfernen:** `zsh entfernen.sh` legt Kopie und Starter in den Papierkorb. Deine Original-App bleibt, wie sie ist. Aufnahmen, die nur in der Kopie liegen, vorher sichern.
+- **Aktualisieren:** Erst entfernen (nächster Punkt), dann neu installieren. Die Original-App bleibt dabei erhalten.
+- **Entfernen:** Legt Kopie und Starter in den Papierkorb, deine Original-App bleibt, wie sie ist. Aufnahmen, die nur in der Kopie liegen, vorher sichern.
+
+  ```
+  zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/web.sh)" -- entfernen
+  ```
 
 ## English
 
-Unofficial port of the [Trebuchet](https://github.com/kyrios/TrebuchetApp) performance fixes for AoE2 DE to Porting Kit's `WS12WineCX26.3_DXMT_AOEDE2` engine. It installs into a copy of your Porting Kit app: run `zsh installieren.sh`, read the notes, type `JA` ("yes"). Tested on two Macs (M4 Pro, macOS 27.0.1 and M2 Pro, macOS 26.0.1). **Online play is at your own risk: World's Edge advises against such tools, and your account could be banned.**
+Unofficial port of the [Trebuchet](https://github.com/kyrios/TrebuchetApp) performance fixes for AoE2 DE to Porting Kit's `WS12WineCX26.3_DXMT_AOEDE2` engine. It installs into a copy of your Porting Kit app: run the one-line command from the Installation section, read the notes, type `JA` ("yes"). Tested on two Macs (M4 Pro, macOS 27.0.1 and M2 Pro, macOS 26.0.1). **Online play is at your own risk: World's Edge advises against such tools, and your account could be banned.**
 
 ## Dank und Lizenzen
 
