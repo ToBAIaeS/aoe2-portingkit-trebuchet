@@ -1,3 +1,5 @@
+<img src="quellen/trebuchet.png" width="160" alt="Trebuchet">
+
 # AoE2 DE auf dem Mac beschleunigen (Porting Kit + Trebuchet-Fixes)
 
 Seit dem Update vom 2. Juni 2026 läuft die Windows-Version von Age of Empires II: DE auf Apple-Chips sehr langsam, weil der Kopierschutz unter Rosetta ausbremst. Dieses Paket baut Fixes aus [Trebuchet](https://github.com/kyrios/TrebuchetApp) in eine **Kopie** deiner Porting-Kit-App ein. Trebuchet selbst braucht CrossOver, dieses Paket nicht.
@@ -22,7 +24,7 @@ Auf anderen Macs können die Werte abweichen.
 
 ## Voraussetzungen
 
-- Mac mit Apple-Chip (M1 oder neuer), macOS 26 oder neuer. Getestet ist bisher nur macOS 27.0.1.
+- Mac mit Apple-Chip (M1 oder neuer), macOS 26 oder neuer. Getestet auf M4 Pro (macOS 27.0.1) und M2 Pro (macOS 26.0.1).
 - Rosetta und Python 3.9 oder neuer (kommt mit `xcode-select --install`, Versionen von python.org oder Homebrew gehen auch)
 - AoE2-DE-Port aus [Porting Kit](https://www.portingkit.com) mit der Engine `WS12WineCX26.3_DXMT_AOEDE2`, das Spiel darin installiert und einmal gestartet
 
@@ -32,12 +34,12 @@ Auf anderen Macs können die Werte abweichen.
 2. Spiel, Steam und Porting Kit beenden.
 3. Terminal öffnen, `zsh ` eintippen (mit Leerzeichen), `installieren.sh` ins Fenster ziehen, Enter.
 4. Hinweise lesen und mit `JA` bestätigen.
-5. Spielen: `AoE2 mit Trebuchet` in deinem Benutzerordner unter `Programme` öffnen.
+5. Spielen: `AoE2 mit Trebuchet` öffnen. Der Starter liegt mit eigenem Symbol bei deinen Programmen (`/Applications`) und wird nach der Installation im Finder gezeigt. Am besten ins Dock ziehen.
 6. Im Spiel **Optionen → Grafik → Benchmark durchführen**.
 
 Nur prüfen, ohne etwas zu ändern: `zsh installieren.sh --pruefen`
 
-Der erste Start kann einige Minuten dauern, weil macOS die Kopie prüft. `AoE2 Trebuchet-Daten` enthält das eigentliche Spiel: nicht löschen und nicht direkt öffnen.
+Der erste Start kann einige Minuten dauern, weil macOS die Kopie prüft. `AoE2 Trebuchet-Daten` in `~/Applications` enthält das eigentliche Spiel: nicht löschen und nicht direkt öffnen.
 
 ## Was ist drin?
 
@@ -63,7 +65,7 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
 
 ## English
 
-Unofficial port of the [Trebuchet](https://github.com/kyrios/TrebuchetApp) performance fixes for AoE2 DE to Porting Kit's `WS12WineCX26.3_DXMT_AOEDE2` engine. It installs into a copy of your Porting Kit app: run `zsh installieren.sh`, read the notes, type `JA` ("yes"). Tested on one Mac only (M4 Pro, macOS 27.0.1). **Online play is at your own risk: World's Edge advises against such tools, and your account could be banned.**
+Unofficial port of the [Trebuchet](https://github.com/kyrios/TrebuchetApp) performance fixes for AoE2 DE to Porting Kit's `WS12WineCX26.3_DXMT_AOEDE2` engine. It installs into a copy of your Porting Kit app: run `zsh installieren.sh`, read the notes, type `JA` ("yes"). Tested on two Macs (M4 Pro, macOS 27.0.1 and M2 Pro, macOS 26.0.1). **Online play is at your own risk: World's Edge advises against such tools, and your account could be banned.**
 
 ## Dank und Lizenzen
 

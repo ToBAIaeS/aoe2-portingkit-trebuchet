@@ -3,7 +3,10 @@
 # Die Original-App wird nicht veraendert. Test ohne Aenderungen: zsh installieren.sh --pruefen
 set -u
 H=${0:A:h}; D="$H/dateien"; NUR_PRUEFEN=0; [[ "${1:-}" == --pruefen ]] && NUR_PRUEFEN=1
-ZIEL="$HOME/Applications/AoE2 Trebuchet-Daten.app"; START="$HOME/Applications/AoE2 mit Trebuchet.app"
+ZIEL="$HOME/Applications/AoE2 Trebuchet-Daten.app"
+# Der Starter kommt zu den normalen Programmen. Ohne Schreibrecht dort (kein Admin) in den Benutzerordner.
+PROG=${AOE_PROGRAMME:-/Applications}; [[ -w "$PROG" ]] || PROG="$HOME/Applications"
+START="$PROG/AoE2 mit Trebuchet.app"; ALT="$HOME/Applications/AoE2 mit Trebuchet.app"
 ENGINE=WS12WineCX26.3_DXMT_AOEDE2
 SO=45090ebfea05c740c4ef1bc217dcf16a8727f7542ce5afb57ee39a8d594615d9
 DLL=b39e77fa2fbbd1e702f3ff8312ac01e637b2e2117cea7dad9ffe995a7d20accd
@@ -24,7 +27,7 @@ print "Python: $PY"
 
 apps=()
 for a in "$HOME/Applications"/*.app(N) /Applications/*.app(N) "$HOME/Applications"/*/*.app(N); do
-  [[ "$a" == "$ZIEL" || "$a" == "$START" ]] && continue
+  [[ "$a" == "$ZIEL" || "$a" == "$START" || "$a" == "$ALT" ]] && continue
   s="$a/Contents/SharedSupport"
   [[ "$(cat "$s/wine/version" 2>/dev/null)" == ${ENGINE}* && -f "$s/$spiel" ]] || continue
   [[ "$(sha "$s/wine/lib/wine/x86_64-unix/ntdll.so")" == $SO && "$(sha "$s/wine/lib/wine/x86_64-windows/ntdll.dll")" == $DLL ]] || { print "Übersprungen (andere oder schon geänderte Engine): $a"; continue; }
@@ -37,7 +40,7 @@ if (( $#apps > 1 )); then
   read "n?Welche App soll kopiert werden? Nummer: "; [[ "$n" == <-> ]] && (( n >= 1 && n <= $#apps )) || ende "Ungültige Auswahl."; Q=$apps[$n]
 fi
 print "Gefunden: $Q"
-[[ -e "$ZIEL" || -e "$START" ]] && ende "Es gibt schon eine Installation. Erst 'zsh entfernen.sh' ausführen."
+[[ -e "$ZIEL" || -e "$START" || -e "$ALT" ]] && ende "Es gibt schon eine Installation. Erst 'zsh entfernen.sh' ausführen."
 /usr/bin/pgrep -f "^$HOME/.*\.app/Contents/SharedSupport/wine/.*wineserver|^/Applications/.*\.app/Contents/SharedSupport/wine/.*wineserver" >/dev/null && ende "Porting Kit / Steam läuft noch. Bitte Spiel und Steam dort beenden und noch einmal starten."
 if (( NUR_PRUEFEN )); then print ""; print "Alles passt. Es wurde nichts verändert."; exit 0; fi
 
@@ -97,7 +100,9 @@ $w"
 fi
 "$S/wine/bin/wineserver" -k 2>/dev/null
 
-mkdir -p "$START/Contents/MacOS"; /bin/cp "$D/starter.sh" "$START/Contents/MacOS/start"; /bin/chmod 755 "$START/Contents/MacOS/start"
+mkdir -p "$START/Contents/MacOS" "$START/Contents/Resources" || ende "Schreiben fehlgeschlagen: $START"
+/bin/cp "$D/symbol.icns" "$START/Contents/Resources/symbol.icns"
+/bin/cp "$D/starter.sh" "$START/Contents/MacOS/start"; /bin/chmod 755 "$START/Contents/MacOS/start"
 cat > "$START/Contents/Info.plist" <<'X'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -107,11 +112,15 @@ cat > "$START/Contents/Info.plist" <<'X'
 <key>CFBundleExecutable</key><string>start</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
+<key>CFBundleIconFile</key><string>symbol</string>
 <key>LSUIElement</key><true/>
 <key>LSArchitecturePriority</key><array><string>arm64</string></array>
 </dict></plist>
 X
 /usr/bin/xattr -dr com.apple.quarantine "$START" 2>/dev/null; /usr/bin/codesign -f -s - "$START" 2>/dev/null
+/usr/bin/touch "$START"  # Finder soll das Symbol neu einlesen
 print ""; print "Aktive Fixes:"; DRYRUN=1 "$S/trebuchet/start.sh" soft; print "Clear Menu Text: $menue"
 print ""; print "FERTIG. Starten mit: $START"
-print "Danach im Spiel: Optionen > Grafik > Benchmark durchführen."
+[[ -z "${AOE_PROGRAMME:-}" ]] && /usr/bin/open -R "$START"  # im Finder zeigen
+print "Tipp: Zieh das Symbol ins Dock.
+Danach im Spiel: Optionen > Grafik > Benchmark durchführen."
