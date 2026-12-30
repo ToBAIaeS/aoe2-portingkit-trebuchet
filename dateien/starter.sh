@@ -27,7 +27,39 @@ prozess() { /bin/ps axo command | /usr/bin/grep -F "$S/" | /usr/bin/grep -v grep
 prozess 'AoE2DE_s\.exe' && { say "Das Spiel läuft schon."; exit 0; }
 # Steam heisst in der Prozessliste nur C:\...\Steam.exe, deshalb ueber die geoeffneten Dateien zuordnen
 steam_da() { local p; for p in $(/usr/bin/pgrep -f '^C:.*[Ss]team\.exe'); do /usr/sbin/lsof -nP -p $p 2>/dev/null | /usr/bin/grep -qF "$S/" && return 0; done; return 1; }
+# Alle Windows-Prozesse dieser Kopie. Andere Wine-Programme (auch das Original in Porting Kit) bleiben unberuehrt.
+eigene() {
+  local k; k=$(/bin/ps -U $UID -o pid=,command= | /usr/bin/awk '$2 ~ /^[A-Za-z]:\\/ || /AoE2DE_s\.exe/ {printf "%s%s",t,$1; t=","}')
+  [[ -n "$k" ]] || return 0
+  /usr/sbin/lsof -nP -a -p "$k" -Fpn 2>/dev/null | S="$S/" /usr/bin/awk '/^p/{p=substr($0,2)} /^n/ && index($0,ENVIRON["S"]) && !(p in g){g[p]=1; print p}'
+}
+spiel_da() { local p; for p in $(eigene); do [[ "$(/bin/ps -p $p -o command= 2>/dev/null)" == *AoE2DE_s.exe* ]] && return 0; done; return 1; }
+# Haengengebliebene Prozesse beenden: erst freundlich, dann hart
+reste_weg() {
+  local p i; local -a r; r=($(eigene)); (( $#r )) || return 0
+  for p in $r; do log "Rest beendet: $p $(/bin/ps -p $p -o command= 2>/dev/null | cut -c1-80)"; done
+  kill -TERM $r 2>/dev/null
+  for i in {1..5}; do /bin/sleep 1; r=($(eigene)); (( $#r )) || return 0; done
+  kill -KILL $r 2>/dev/null; /bin/sleep 1
+}
+# Nach dem Spiel: Steam regulaer beenden (mit Zeit fuer den Cloud-Abgleich), dann Wine, dann Reste
+aufraeumen() {
+  local i
+  if prozess wineserver; then
+    if steam_da; then
+      log "Steam wird beendet"
+      "$S/wine/bin/wine" 'C:\Program Files (x86)\Steam\Steam.exe' -shutdown </dev/null >/dev/null 2>&1 &!
+      for i in {1..30}; do /bin/sleep 2; steam_da || break; done
+      steam_da && log "Steam reagiert nicht"
+    fi
+    spiel_da && { log "Spiel läuft wieder, kein Aufräumen"; return 0; }
+    "$S/wine/bin/wineserver" -k >/dev/null 2>&1; /bin/sleep 2
+  fi
+  reste_weg; log "Aufgeräumt"
+}
 user() { "$S/wine/bin/wine" reg query 'HKCU\Software\Valve\Steam\ActiveProcess' /v ActiveUser </dev/null 2>/dev/null | /usr/bin/tr -d '\r' | /usr/bin/awk '/ActiveUser/{print $NF}'; }
+# Ohne wineserver sind uebrige Prozesse Reste der letzten Sitzung. Sie fressen CPU und stoeren den Start.
+prozess wineserver || reste_weg
 if prozess wineserver && steam_da; then log "Steam läuft schon"
 else
   say "Steam startet, danach das Spiel. Beim ersten Mal kann das einige Minuten dauern."
@@ -46,4 +78,8 @@ for i in {1..120}; do
 done
 (( ok )) || fehler "Steam läuft, ist aber nicht angemeldet. Bitte in Steam anmelden und den Starter noch einmal öffnen."
 log "Steam angemeldet"; /bin/sleep 8; log "Spiel startet"
-AOE2_ARGS="SKIPINTRO" exec "$S/trebuchet/start.sh" soft > "$L/spiel.log" 2>&1
+AOE2_ARGS="SKIPINTRO" "$S/trebuchet/start.sh" soft > "$L/spiel.log" 2>&1
+log "Spiel beendet (Code $?)"
+# Falls sich das Spiel selbst neu startet: erst aufraeumen, wenn es laenger weg ist
+weg=0; while (( weg < 5 )); do /bin/sleep 2; if spiel_da; then weg=0; else (( ++weg )); fi; done
+[[ -n "$STEAM_OFFEN" ]] || aufraeumen
