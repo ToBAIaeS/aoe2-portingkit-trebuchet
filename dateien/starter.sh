@@ -22,7 +22,7 @@ if [[ -f "$L/starter.pid" ]] && p=$(<"$L/starter.pid") && [[ "$p" == <-> && "$p"
   say "Der Start läuft schon, bitte warten."; exit 0
 fi
 print $$ > "$L/starter.pid"
-: > "$L/starter.log"; log "Start, macOS $(/usr/bin/sw_vers -productVersion)"
+[[ -n "$AOE_NEUSTART" ]] || : > "$L/starter.log"; log "Start, macOS $(/usr/bin/sw_vers -productVersion)"
 prozess() { /bin/ps axo command | /usr/bin/grep -F "$S/" | /usr/bin/grep -v grep | /usr/bin/grep -q "$1"; }
 prozess 'AoE2DE_s\.exe' && { say "Das Spiel läuft schon."; exit 0; }
 # Steam heisst in der Prozessliste nur C:\...\Steam.exe, deshalb ueber die geoeffneten Dateien zuordnen
@@ -34,12 +34,16 @@ eigene() {
   /usr/sbin/lsof -nP -a -p "$k" -Fpn 2>/dev/null | S="$S/" /usr/bin/awk '/^p/{p=substr($0,2)} /^n/ && index($0,ENVIRON["S"]) && !(p in g){g[p]=1; print p}'
 }
 spiel_da() { local p; for p in $(eigene); do [[ "$(/bin/ps -p $p -o command= 2>/dev/null)" == *AoE2DE_s.exe* ]] && return 0; done; return 1; }
+# Wine-Programme finden ihren wineserver ueber diese Datei. Porting Kits Startprogramm loescht sie beim Beenden,
+# auch wenn hier schon eine neue Sitzung laeuft. Dann stuerzt Steams Fenster dauernd ab.
+verklemmt() { prozess wineserver && [[ ! -S "/tmp/.wine-$UID/server-$(/usr/bin/stat -L -f '%Xd-%Xi' "$WINEPREFIX")/socket" ]]; }
+server_pids() { /bin/ps -U $UID -o pid=,command= | S="$S/" /usr/bin/awk 'index($0,ENVIRON["S"]) && /wineserver/ && !/awk/ {print $1}'; }
 # Haengengebliebene Prozesse beenden: erst freundlich, dann hart
 reste_weg() {
-  local p i; local -a r; r=($(eigene)); (( $#r )) || return 0
+  local p i; local -a r; r=($(eigene) $(server_pids)); (( $#r )) || return 0
   for p in $r; do log "Rest beendet: $p $(/bin/ps -p $p -o command= 2>/dev/null | cut -c1-80)"; done
   kill -TERM $r 2>/dev/null
-  for i in {1..5}; do /bin/sleep 1; r=($(eigene)); (( $#r )) || return 0; done
+  for i in {1..5}; do /bin/sleep 1; r=($(eigene) $(server_pids)); (( $#r )) || return 0; done
   kill -KILL $r 2>/dev/null; /bin/sleep 1
 }
 # Nach dem Spiel: Steam regulaer beenden (mit Zeit fuer den Cloud-Abgleich), dann Wine, dann Reste
@@ -60,6 +64,10 @@ aufraeumen() {
 user() { "$S/wine/bin/wine" reg query 'HKCU\Software\Valve\Steam\ActiveProcess' /v ActiveUser </dev/null 2>/dev/null | /usr/bin/tr -d '\r' | /usr/bin/awk '/ActiveUser/{print $NF}'; }
 # Ohne wineserver sind uebrige Prozesse Reste der letzten Sitzung. Sie fressen CPU und stoeren den Start.
 prozess wineserver || reste_weg
+# Porting Kits Startprogramm erst fertig beenden lassen (siehe verklemmt)
+for i in {1..30}; do /usr/bin/pgrep -U $UID -f 'MacOS/wineskinlauncher' >/dev/null || break; (( i == 1 )) && log "Warte auf Porting Kits Startprogramm"; /bin/sleep 2; done
+/usr/bin/pgrep -U $UID -f 'MacOS/wineskinlauncher' >/dev/null && fehler "Ein Spiel ist noch direkt über Porting Kit geöffnet. Bitte dort beenden und danach nur diesen Starter öffnen."
+verklemmt && { /bin/sleep 3; verklemmt && { log "Wine-Sitzung verklemmt, wird neu gestartet"; reste_weg; }; }
 if prozess wineserver && steam_da; then log "Steam läuft schon"
 else
   say "Steam startet, danach das Spiel. Beim ersten Mal kann das einige Minuten dauern."
@@ -70,6 +78,10 @@ else
 fi
 ok=0; weg=0; gesehen=0
 for i in {1..120}; do
+  if verklemmt; then
+    [[ -n "$AOE_NEUSTART" ]] && fehler "Wine verliert immer wieder die Verbindung. Bitte Mac neu starten."
+    log "Verbindung zu Wine verloren, neuer Versuch"; reste_weg; AOE_NEUSTART=1 exec "$0"
+  fi
   u=$(user); if [[ -n "$u" && "$u" != 0x0 ]]; then ok=1; break; fi
   # Beim Selbst-Update beendet sich Steam kurz, deshalb erst nach laengerer Zeit aufgeben
   if steam_da; then weg=0; (( gesehen++ )) || log "Steam-Prozess gefunden"; else (( ++weg )); fi

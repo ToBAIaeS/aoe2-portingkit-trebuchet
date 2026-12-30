@@ -71,6 +71,7 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
 - **Nach einem Spiel-Update langsamer:** Dann haben sich vermutlich Fixes abgeschaltet. Welche aktiv sind, steht oben in `~/Library/Logs/AoE2-Trebuchet/spiel.log`.
 - **Steam nicht angemeldet:** In Steam anmelden und den Starter noch einmal öffnen.
 - **Steam schließt sich nach dem Spiel:** Das ist Absicht. Der Starter beendet Steam in der Kopie und räumt hängengebliebene Prozesse weg, die sonst im Hintergrund CPU fressen. Das passiert auch vor dem nächsten Start. Andere Wine-Programme bleiben unberührt.
+- **Immer nur den Starter öffnen:** Nicht die App `AoE2 Trebuchet-Daten` direkt starten. Dann laufen die Fixes nicht, und Porting Kits Startprogramm kann beim Beenden eine neue Sitzung stören. Der Starter wartet darauf und startet Wine bei Bedarf neu.
 - **Nur den Starter aktualisieren** (Paket schon installiert, Spiel beendet):
   ```
   A="/Applications/AoE2 mit Trebuchet.app"; curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/dateien/starter.sh -o "$A/Contents/MacOS/start" && codesign -f -s - "$A"
