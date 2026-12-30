@@ -13,7 +13,7 @@ Seit dem Update vom 2. Juni 2026 läuft die Windows-Version von Age of Empires I
 | Mit Quick Traps | 1049 |
 | Dazu Swift Health Bars, Lean Stack Check, Fast Clock | **1365** |
 
-Auf anderen Macs können die Werte abweichen.
+Auf einem **M2 Pro** (macOS 26.0.1) waren es mit den Fixes rund **1300** Punkte (vom Nutzer berichtet, Grafikeinstellungen und Wert ohne Fixes nicht bekannt). Auf anderen Macs können die Werte abweichen.
 
 ## ⚠️ Vorher lesen
 
