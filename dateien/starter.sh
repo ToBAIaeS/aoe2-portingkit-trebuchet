@@ -64,9 +64,11 @@ aufraeumen() {
 user() { "$S/wine/bin/wine" reg query 'HKCU\Software\Valve\Steam\ActiveProcess' /v ActiveUser </dev/null 2>/dev/null | /usr/bin/tr -d '\r' | /usr/bin/awk '/ActiveUser/{print $NF}'; }
 # Ohne wineserver sind uebrige Prozesse Reste der letzten Sitzung. Sie fressen CPU und stoeren den Start.
 prozess wineserver || reste_weg
+# Nur echte Programme zaehlen, nicht Befehle, in denen der Name bloss vorkommt
+porting_kit_da() { /bin/ps -U $UID -o comm= | /usr/bin/grep -qE '/MacOS/wineskinlauncher(\.real)?$'; }
 # Porting Kits Startprogramm erst fertig beenden lassen (siehe verklemmt)
-for i in {1..30}; do /usr/bin/pgrep -U $UID -f 'MacOS/wineskinlauncher' >/dev/null || break; (( i == 1 )) && log "Warte auf Porting Kits Startprogramm"; /bin/sleep 2; done
-/usr/bin/pgrep -U $UID -f 'MacOS/wineskinlauncher' >/dev/null && fehler "Ein Spiel ist noch direkt über Porting Kit geöffnet. Bitte dort beenden und danach nur diesen Starter öffnen."
+for i in {1..30}; do porting_kit_da || break; (( i == 1 )) && log "Warte auf Porting Kits Startprogramm"; /bin/sleep 2; done
+porting_kit_da && fehler "Ein Spiel ist noch direkt über Porting Kit geöffnet. Bitte dort beenden und danach nur diesen Starter öffnen."
 verklemmt && { /bin/sleep 3; verklemmt && { log "Wine-Sitzung verklemmt, wird neu gestartet"; reste_weg; }; }
 if prozess wineserver && steam_da; then log "Steam läuft schon"
 else
