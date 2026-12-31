@@ -60,7 +60,7 @@ Der erste Start kann einige Minuten dauern, weil macOS die Kopie prüft. `AoE2 T
 | Swift Health Bars | an, schaltet sich bei unbekannter Spielversion ab |
 | Lean Stack Check | an, schaltet sich bei unbekannter Spielversion ab |
 | Fast Clock | an |
-| Hitch Guard (gegen kurze Standbilder) | automatisch, nur mit Rosetta aus macOS 27.2 oder 26.7.3 (in diesem Paket noch nicht getestet) |
+| Hitch Guard (gegen kurze Standbilder) | automatisch, nur bei exakt passender Rosetta-Version: macOS 27.3.1 (Benchmark auf einem M4 Pro lief durch, lange Partien noch nicht getestet), 27.2 und 26.7.3 (vom Trebuchet-Entwickler getestet, in diesem Paket nicht). Sonst bleibt er aus |
 | Clear Menu Text (kaputte Menüschrift) | an, nur bei der bekannten Version des Grafiktreibers |
 | Klassische Lebensbalken, kein 60-FPS-Limit | an |
 
@@ -72,9 +72,9 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
 - **Steam nicht angemeldet:** In Steam anmelden und den Starter noch einmal öffnen.
 - **Steam schließt sich nach dem Spiel:** Das ist Absicht. Der Starter beendet Steam in der Kopie und räumt hängengebliebene Prozesse weg, die sonst im Hintergrund CPU fressen. Das passiert auch vor dem nächsten Start. Andere Wine-Programme bleiben unberührt.
 - **Immer nur den Starter öffnen:** Nicht die App `AoE2 Trebuchet-Daten` direkt starten. Dann laufen die Fixes nicht, und Porting Kits Startprogramm kann beim Beenden eine neue Sitzung stören. Der Starter wartet darauf und startet Wine bei Bedarf neu.
-- **Nur den Starter aktualisieren** (Paket schon installiert, Spiel beendet):
+- **Starter und Fix-Auswahl aktualisieren** (Paket schon installiert, Spiel beendet):
   ```
-  A="/Applications/AoE2 mit Trebuchet.app"; curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/dateien/starter.sh -o "$A/Contents/MacOS/start" && codesign -f -s - "$A"
+  U=https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/dateien; A="/Applications/AoE2 mit Trebuchet.app"; curl -fsSL $U/start.sh -o "$HOME/Applications/AoE2 Trebuchet-Daten.app/Contents/SharedSupport/trebuchet/start.sh" && curl -fsSL $U/starter.sh -o "$A/Contents/MacOS/start" && codesign -f -s - "$A"
   ```
 - **Steam geht nicht auf oder eine Fehlermeldung kommt:** Mac neu starten und den Starter einmal öffnen. Hilft das nicht, liegt unter `~/Library/Logs/AoE2-Trebuchet/diagnose.txt` ein Bericht zum Weiterschicken.
 - **Aktualisieren:** Erst entfernen (nächster Punkt), dann neu installieren. Die Original-App bleibt dabei erhalten.

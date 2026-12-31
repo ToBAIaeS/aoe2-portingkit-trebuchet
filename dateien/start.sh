@@ -31,10 +31,11 @@ P
   if [[ -z "$NO_STACKCHECK" ]]; then o=$("$PY" -I "$T/mk_rules.py" "$G/AoE2DE_s.exe" T13 2>/dev/null | sed -n 's/^AOE_SUBST_LIST=//p' | head -1); [[ -n "$o" ]] && { export AOE_SUBST_LIST="$o"; on+=", Lean Stack Check"; }; fi
   # Fast Clock
   [[ -z "$NO_FASTCLOCK" ]] && { export AOE2_FASTQPC=1; on+=", Fast Clock"; }
-  # Hitch Guard: nur auf Rosetta-Versionen, die der Entwickler getestet hat (macOS 27.2 und 26.7.3)
+  # Hitch Guard: nur bei exakt passender Rosetta-Pruefsumme. 27.2 und 26.7.3: vom Entwickler getestet.
+  # 27.3.1 (80a9783f): hier getestet, alle Patchstellen gleich wie 27.2, Benchmark lief durch
   rt=$(/usr/bin/shasum -a 256 /usr/libexec/rosetta/runtime 2>/dev/null | cut -d' ' -f1)
   case "$rt" in
-    5d0e8f9a10093a8af1fbae31b59917be2ad1b248c4a71bf570982ba5966c41c4|7bb4701e424cc0a3d8c78da03572ea6d61dc4fa38c0ca99fc4db1d837af5ce4a)
+    80a9783fe3fcde932f25559195406b2dcc4fe50255b1743f29cd44c302b11b3d|5d0e8f9a10093a8af1fbae31b59917be2ad1b248c4a71bf570982ba5966c41c4|7bb4701e424cc0a3d8c78da03572ea6d61dc4fa38c0ca99fc4db1d837af5ce4a)
       [[ -z "$NO_HITCHGUARD" ]] && { export AOE_RECLAIM_BUDGET_US=2000; on+=", Hitch Guard"; } ;;
     *) echo "Hitch Guard aus: Rosetta-Version nicht freigegeben (macOS $(/usr/bin/sw_vers -productVersion))" ;;
   esac
