@@ -92,8 +92,25 @@ for i in {1..120}; do
 done
 (( ok )) || fehler "Steam läuft, ist aber nicht angemeldet. Bitte in Steam anmelden und den Starter noch einmal öffnen."
 log "Steam angemeldet"; /bin/sleep 8; log "Spiel startet"
-AOE2_ARGS="SKIPINTRO" "$S/trebuchet/start.sh" soft > "$L/spiel.log" 2>&1
-log "Spiel beendet (Code $?)"
-# Falls sich das Spiel selbst neu startet: erst aufraeumen, wenn es laenger weg ist
-weg=0; while (( weg < 5 )); do /bin/sleep 2; if spiel_da; then weg=0; else (( ++weg )); fi; done
+# Dodge: Ctrl+Option+Cmd+D schliesst das Spiel und startet es neu, Steam bleibt offen
+N="$L/neustart"; /bin/rm -f "$N"
+spiel_pids() { local p; for p in $(eigene); do [[ "$(/bin/ps -p $p -o command= 2>/dev/null)" == *(AoE2DE_s|BattleServer).exe* ]] && print $p; done; }
+dodge() {
+  local i; local -a r; r=($(spiel_pids)); (( $#r )) || return 0
+  : > "$N"; log "Dodge: Spiel wird neu gestartet"; kill -TERM $r 2>/dev/null
+  for i in {1..6}; do /bin/sleep 0.5; r=($(spiel_pids)); (( $#r )) || return 0; done
+  kill -KILL $r 2>/dev/null
+}
+if [[ -x "$S/trebuchet/kurzbefehl" ]]; then
+  { "$S/trebuchet/kurzbefehl" $$ 2>> "$L/starter.log" </dev/null | while read -r z; do dodge; done } &!
+fi
+while :; do
+  AOE2_ARGS="SKIPINTRO" "$S/trebuchet/start.sh" soft > "$L/spiel.log" 2>&1
+  log "Spiel beendet (Code $?)"
+  # Falls sich das Spiel selbst neu startet: erst aufraeumen, wenn es laenger weg ist
+  weg=0; while (( weg < 5 )) && [[ ! -f "$N" ]]; do /bin/sleep 2; if spiel_da; then weg=0; else (( ++weg )); fi; done
+  [[ -f "$N" ]] || break
+  for i in {1..20}; do spiel_da || break; /bin/sleep 0.5; done
+  /bin/sleep 2; /bin/rm -f "$N"; say "Spiel startet neu."; log "Spiel startet (Dodge)"
+done
 [[ -n "$STEAM_OFFEN" ]] || aufraeumen

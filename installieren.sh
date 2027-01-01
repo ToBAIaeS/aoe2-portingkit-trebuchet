@@ -79,7 +79,7 @@ if ! /bin/cp -cRp "$Q" "$ZIEL.teil" 2>/dev/null; then
 fi
 S="$ZIEL.teil/Contents/SharedSupport"; T="$S/trebuchet"; W="$S/wine/lib/wine"
 mkdir -p "$T" || ende "Schreiben fehlgeschlagen."
-/bin/cp "$D/x87sidecar" "$D/start.sh" "$D/python-suchen.sh" "$D/mk_reorder.py" "$D/mk_rules.py" "$T/" || ende "Schreiben fehlgeschlagen."
+/bin/cp "$D/x87sidecar" "$D/start.sh" "$D/python-suchen.sh" "$D/mk_reorder.py" "$D/mk_rules.py" "$D/kurzbefehl" "$T/" || ende "Schreiben fehlgeschlagen."
 /bin/cp -R "$H/lizenzen" "$T/"
 ein() { /bin/cp "$1" "$2.neu" && /bin/chmod 755 "$2.neu" && /bin/mv -f "$2.neu" "$2" && { /usr/bin/xattr -d com.apple.quarantine "$2" 2>/dev/null; true; } || ende "Schreiben fehlgeschlagen: $2"; }
 ein "$D/ntdll.so" "$W/x86_64-unix/ntdll.so"; ein "$D/ntdll.dll" "$W/x86_64-windows/ntdll.dll"
@@ -87,7 +87,7 @@ ein "$D/ntdll.so" "$W/x86_64-unix/ntdll.so"; ein "$D/ntdll.dll" "$W/x86_64-windo
 if m=$("$PY" -I "$D/menuetext.py" "$W/x86_64-windows/d3d11.dll" "$T/d3d11.dll" 2>&1); then
   ein "$T/d3d11.dll" "$W/x86_64-windows/d3d11.dll"; menue="an"
 else menue="aus ($m)"; fi
-/bin/chmod 755 "$T/x87sidecar" "$T/start.sh"; /usr/bin/xattr -dr com.apple.quarantine "$T" 2>/dev/null
+/bin/chmod 755 "$T/x87sidecar" "$T/start.sh" "$T/kurzbefehl"; /usr/bin/xattr -dr com.apple.quarantine "$T" 2>/dev/null
 /bin/mv "$ZIEL.teil" "$ZIEL" || ende "Umbenennen fehlgeschlagen."; fertig=1
 S="$ZIEL/Contents/SharedSupport"
 

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Baut ntdll.so, ntdll.dll und x87sidecar aus dem Quellcode nach (Ausgabe: ./bau/fertig).
+# Baut ntdll.so, ntdll.dll, x87sidecar und kurzbefehl aus dem Quellcode nach (Ausgabe: ./bau/fertig).
 # Braucht: Xcode Command Line Tools, cmake, bison >= 3 (BISON_BIN), llvm-mingw (LLVM_MINGW = Ordner der Toolchain)
 set -euo pipefail
 Q=${0:A:h}; : ${LLVM_MINGW:?Ordner der llvm-mingw-Toolchain angeben}; BISON_BIN=${BISON_BIN:-/opt/homebrew/opt/bison/bin}
@@ -24,4 +24,5 @@ cmake -S sidecar -B sidecar/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITE
 cmake --build sidecar/build --target x87sidecar
 cp wine/dlls/ntdll/ntdll.so wine/dlls/ntdll/x86_64-windows/ntdll.dll sidecar/build/bin/x87sidecar fertig/
 llvm-strip --strip-debug fertig/ntdll.dll; strip -S fertig/ntdll.so; strip -S -x fertig/x87sidecar
-codesign -f -s - fertig/ntdll.so fertig/x87sidecar; ls -la fertig
+swiftc -O -target arm64-apple-macos12.0 "$Q/kurzbefehl.swift" -o fertig/kurzbefehl
+codesign -f -s - fertig/ntdll.so fertig/x87sidecar fertig/kurzbefehl; ls -la fertig

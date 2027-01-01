@@ -60,6 +60,10 @@ Der Befehl führt ein Skript aus dem Internet aus. Wer es vorher lesen will: [`w
 
 Der erste Start kann einige Minuten dauern, weil macOS die Kopie prüft. `AoE2 Trebuchet-Daten` in `~/Applications` enthält das eigentliche Spiel: nicht löschen und nicht direkt öffnen.
 
+## Dodge: Spiel schnell neu starten
+
+**Ctrl + Option + Cmd + D** schließt das Spiel sofort und startet es neu, Steam bleibt offen. Das geht nur, solange das Spiel über den Starter läuft, und braucht keine Freigabe in den Systemeinstellungen. Es gibt keine Rückfrage: Eine laufende Partie ist damit verlassen, mit allen Folgen, die das in der Rangliste hat.
+
 ## Was ist drin?
 
 | Fix | Status |
@@ -91,7 +95,7 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
   ```
   Beendet nur Prozesse, deren Wine-Server weg oder verklemmt ist, laufende Spiele bleiben. Mit ` -- zeigen` am Ende wird nur angezeigt. Mit ` -- alles` wird alles von Wine beendet, auch ein laufendes Spiel.
 - **Steam geht nicht auf oder eine Fehlermeldung kommt:** Mac neu starten und den Starter einmal öffnen. Hilft das nicht, liegt unter `~/Library/Logs/AoE2-Trebuchet/diagnose.txt` ein Bericht zum Weiterschicken.
-- **Aktualisieren:** Erst entfernen (nächster Punkt), dann neu installieren. Die Original-App bleibt dabei erhalten.
+- **Aktualisieren:** Mit dem Update-Befehl aus dem Abschnitt Installation.
 - **Entfernen:** Legt Kopie und Starter in den Papierkorb, deine Original-App bleibt, wie sie ist. Aufnahmen, die nur in der Kopie liegen, vorher sichern.
 
   ```

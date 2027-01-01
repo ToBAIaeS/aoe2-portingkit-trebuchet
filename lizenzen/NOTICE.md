@@ -6,6 +6,7 @@ Dieses Paket portiert Teile von **Trebuchet** (https://github.com/kyrios/Trebuch
 - **Soft-Fault-Verfahren**: Marc Ibrahim (GameToMac), LGPL, uebernommen aus https://github.com/NerRobDog/wine-aoe4.
 - **x87sidecar**: https://github.com/NerRobDog/x87sidecar, Commit c407ddf, plus `quellen/x87sidecar-c407ddf-trebuchet.patch`, MIT (`x87sidecar-MIT.txt`).
 - **menuetext.py**: überträgt den Textfix aus Trebuchet (`quellen/dxmt-v0.72-label-fix.patch`) auf den installierten DXMT-Treiber von Porting Kit. DXMT: Feifan He, https://github.com/3Shain/dxmt, MIT (`DXMT-MIT.txt`). Der Treiber selbst ist nicht enthalten.
+- **kurzbefehl**: eigenes Hilfsprogramm für den Dodge-Kurzbefehl, Quelltext in `quellen/kurzbefehl.swift`, LGPL 2.1 oder neuer.
 - **symbol.icns**: KI-generiertes Bild (`quellen/trebuchet.png`), zusammengesetzt mit `quellen/symbol.swift`. Kein Material aus dem Spiel.
 - **mk_reorder.py, mk_rules.py**: unveraendert aus Trebuchet (`Trebuchet-LICENSE.txt`).
 
