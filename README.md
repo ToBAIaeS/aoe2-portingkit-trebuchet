@@ -76,6 +76,11 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
   ```
   U=https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/dateien; A="/Applications/AoE2 mit Trebuchet.app"; curl -fsSL $U/start.sh -o "$HOME/Applications/AoE2 Trebuchet-Daten.app/Contents/SharedSupport/trebuchet/start.sh" && curl -fsSL $U/starter.sh -o "$A/Contents/MacOS/start" && codesign -f -s - "$A"
   ```
+- **Bild unscharf?** Ohne Umstellung sieht das Spiel nur die halbe Auflösung eines Retina-Displays. Spiel beenden, dann:
+  ```
+  zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/aufloesung.sh)"
+  ```
+  Zurück mit ` -- normal` am Ende, ` -- zeigen` zeigt die Einstellung. Auf einem M4 Pro: 1319 Punkte mit voller Auflösung, aber nur 971 mit zusätzlich eingeschalteter UHD-Grafik. Also UHD auslassen und danach den Benchmark neu machen.
 - **Hängengebliebene Wine-Prozesse beenden** (z. B. `Steam.exe` mit hoher CPU-Last, obwohl alles zu ist). Geht auch ohne dieses Paket, für Porting Kit und andere Wine-Programme:
   ```
   zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/geister.sh)"
