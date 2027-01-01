@@ -40,7 +40,7 @@ if (( $#apps > 1 )); then
   read "n?Welche App soll kopiert werden? Nummer: "; [[ "$n" == <-> ]] && (( n >= 1 && n <= $#apps )) || ende "Ungültige Auswahl."; Q=$apps[$n]
 fi
 print "Gefunden: $Q"
-[[ -e "$ZIEL" || -e "$START" || -e "$ALT" ]] && ende "Es gibt schon eine Installation. Erst 'zsh entfernen.sh' ausführen."
+[[ -e "$ZIEL" || -e "$START" || -e "$ALT" ]] && ende "Es gibt schon eine Installation. Zum Aktualisieren 'zsh aktualisieren.sh' ausführen, für eine ganz neue Installation erst 'zsh entfernen.sh'."
 /usr/bin/pgrep -f "^$HOME/.*\.app/Contents/SharedSupport/wine/.*wineserver|^/Applications/.*\.app/Contents/SharedSupport/wine/.*wineserver" >/dev/null && ende "Porting Kit / Steam läuft noch. Bitte Spiel und Steam dort beenden und noch einmal starten."
 if (( NUR_PRUEFEN )); then print ""; print "Alles passt. Es wurde nichts verändert."; exit 0; fi
 

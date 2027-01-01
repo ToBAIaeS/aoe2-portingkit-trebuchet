@@ -48,6 +48,14 @@ Nur prüfen, ohne etwas zu ändern:
 zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/web.sh)" -- pruefen
 ```
 
+Schon installiert? So kommst du auf den neuesten Stand, ohne neu zu installieren:
+
+```
+zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/web.sh)" -- aktualisieren
+```
+
+Vorher Spiel und Steam beenden. Es werden nur geänderte Dateien der Fixes und der Starter getauscht, Spiel, Steam-Anmeldung, Aufnahmen und Einstellungen bleiben. Startet Wine danach nicht, wird der alte Stand automatisch wiederhergestellt.
+
 Der Befehl führt ein Skript aus dem Internet aus. Wer es vorher lesen will: [`web.sh`](web.sh) lädt nur dieses Paket und startet [`installieren.sh`](installieren.sh). Ohne Einzeiler geht es auch: **Code → Download ZIP**, entpacken und `zsh installieren.sh` ausführen.
 
 Der erste Start kann einige Minuten dauern, weil macOS die Kopie prüft. `AoE2 Trebuchet-Daten` in `~/Applications` enthält das eigentliche Spiel: nicht löschen und nicht direkt öffnen.
@@ -72,10 +80,6 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
 - **Steam nicht angemeldet:** In Steam anmelden und den Starter noch einmal öffnen.
 - **Steam schließt sich nach dem Spiel:** Das ist Absicht. Der Starter beendet Steam in der Kopie und räumt hängengebliebene Prozesse weg, die sonst im Hintergrund CPU fressen. Das passiert auch vor dem nächsten Start. Andere Wine-Programme bleiben unberührt.
 - **Immer nur den Starter öffnen:** Nicht die App `AoE2 Trebuchet-Daten` direkt starten. Dann laufen die Fixes nicht, und Porting Kits Startprogramm kann beim Beenden eine neue Sitzung stören. Der Starter wartet darauf und startet Wine bei Bedarf neu.
-- **Starter und Fix-Auswahl aktualisieren** (Paket schon installiert, Spiel beendet):
-  ```
-  U=https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/dateien; A="/Applications/AoE2 mit Trebuchet.app"; curl -fsSL $U/start.sh -o "$HOME/Applications/AoE2 Trebuchet-Daten.app/Contents/SharedSupport/trebuchet/start.sh" && curl -fsSL $U/starter.sh -o "$A/Contents/MacOS/start" && codesign -f -s - "$A"
-  ```
 - **Bild unscharf?** Ohne Umstellung sieht das Spiel nur die halbe Auflösung eines Retina-Displays. Spiel beenden, dann:
   ```
   zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/aufloesung.sh)"

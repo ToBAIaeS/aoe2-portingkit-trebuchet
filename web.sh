@@ -2,6 +2,7 @@
 # Laedt das Paket von GitHub in einen temporaeren Ordner und startet den Installer.
 #   Installieren: zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/web.sh)"
 #   Nur pruefen:  ... web.sh)" -- pruefen        Entfernen: ... web.sh)" -- entfernen
+#   Aktualisieren: ... web.sh)" -- aktualisieren
 # Alles steht in einer Funktion, damit ein abgebrochener Download nie halb ausgefuehrt wird.
 haupt() {
   local url="https://github.com/ToBAIaeS/aoe2-portingkit-trebuchet/archive/refs/heads/main.zip" t p rc
@@ -9,8 +10,9 @@ haupt() {
   case "${1:-installieren}" in
     installieren) befehl=(installieren.sh) ;;
     pruefen)      befehl=(installieren.sh --pruefen) ;;
+    aktualisieren) befehl=(aktualisieren.sh) ;;
     entfernen)    befehl=(entfernen.sh) ;;
-    *) print "Unbekannt: $1 (möglich: installieren, pruefen, entfernen)"; return 2 ;;
+    *) print "Unbekannt: $1 (möglich: installieren, aktualisieren, pruefen, entfernen)"; return 2 ;;
   esac
   t=$(/usr/bin/mktemp -d) || return 1
   trap "/bin/rm -rf ${(q)t}" EXIT
