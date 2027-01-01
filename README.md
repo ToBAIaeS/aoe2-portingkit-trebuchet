@@ -76,6 +76,11 @@ Für Clear Menu Text ändert der Installer zwei Befehle im Grafiktreiber der Kop
   ```
   U=https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/dateien; A="/Applications/AoE2 mit Trebuchet.app"; curl -fsSL $U/start.sh -o "$HOME/Applications/AoE2 Trebuchet-Daten.app/Contents/SharedSupport/trebuchet/start.sh" && curl -fsSL $U/starter.sh -o "$A/Contents/MacOS/start" && codesign -f -s - "$A"
   ```
+- **Hängengebliebene Wine-Prozesse beenden** (z. B. `Steam.exe` mit hoher CPU-Last, obwohl alles zu ist). Geht auch ohne dieses Paket, für Porting Kit und andere Wine-Programme:
+  ```
+  zsh -c "$(curl -fsSL https://raw.githubusercontent.com/ToBAIaeS/aoe2-portingkit-trebuchet/main/geister.sh)"
+  ```
+  Beendet nur Prozesse, deren Wine-Server weg oder verklemmt ist, laufende Spiele bleiben. Mit ` -- zeigen` am Ende wird nur angezeigt. Mit ` -- alles` wird alles von Wine beendet, auch ein laufendes Spiel.
 - **Steam geht nicht auf oder eine Fehlermeldung kommt:** Mac neu starten und den Starter einmal öffnen. Hilft das nicht, liegt unter `~/Library/Logs/AoE2-Trebuchet/diagnose.txt` ein Bericht zum Weiterschicken.
 - **Aktualisieren:** Erst entfernen (nächster Punkt), dann neu installieren. Die Original-App bleibt dabei erhalten.
 - **Entfernen:** Legt Kopie und Starter in den Papierkorb, deine Original-App bleibt, wie sie ist. Aufnahmen, die nur in der Kopie liegen, vorher sichern.
